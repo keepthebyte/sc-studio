@@ -32,8 +32,14 @@ const time = (date) => (date ? new Date(date).getTime() : 0);
 
 /** Studio's ref for the code it runs now: local from `aem up`, a branch from its host, else none. */
 function studioRef(host) {
-  const branch = /^([a-z0-9-]+)--sc-studio--aemxsc\./.exec(host)?.[1];
+  const branch = /^([a-z0-9-]+)--sc-studio--[a-z0-9-]+\./.exec(host)?.[1];
   return host === 'localhost' ? 'local' : (branch && branch !== 'main' ? branch : '');
+}
+
+/** Studio's app path in Experience Workspace, for the repo it's served from: a fork links to its own Studio. */
+export function studioApp(host = globalThis.location?.hostname ?? '') {
+  const owner = /^[a-z0-9-]+--sc-studio--([a-z0-9-]+)\./.exec(host)?.[1] || 'aemxsc';
+  return `/app/${owner}/sc-studio`;
 }
 
 // Experience Workspace runs at da.live and author.aem.live. Links back into it (browse, Studio,
@@ -59,13 +65,13 @@ export function ewOrigin(
 export function studioRecordUrl(org, site, path, host = window.location.hostname, { from = '', ew = ewOrigin() } = {}) {
   const ref = studioRef(host);
   const back = from ? `&from=${encodeURIComponent(from)}` : '';
-  return `${ew}/app/aemxsc/sc-studio/studio?${ref ? `ref=${ref}&` : ''}form=live${back}#/${org}/${site}${path}`;
+  return `${ew}${studioApp(host)}/studio?${ref ? `ref=${ref}&` : ''}form=live${back}#/${org}/${site}${path}`;
 }
 
 /** An app page in Studio's page mode, with `record` open in the rail (Open in visual editor). */
 export function studioPageUrl(app, record, host = window.location.hostname, ew = ewOrigin()) {
   const ref = studioRef(host);
-  return `${ew}/app/aemxsc/sc-studio/studio?${ref ? `ref=${ref}&` : ''}app=${encodeURIComponent(app)}&record=${encodeURIComponent(record)}`;
+  return `${ew}${studioApp(host)}/studio?${ref ? `ref=${ref}&` : ''}app=${encodeURIComponent(app)}&record=${encodeURIComponent(record)}`;
 }
 
 // Models read in the last few seconds, so clicking from record to record on a page doesn't

@@ -25,7 +25,9 @@
 import DA_SDK from 'https://da.live/nx/utils/sdk.js';
 // eslint-disable-next-line import/no-unresolved
 import { convertJsonToHtml } from 'https://da.live/nx/deps/da-sc-sdk/dist/index.js';
-import { ewOrigin, startLiveForm, studioPageUrl } from './live.js';
+import {
+  ewOrigin, startLiveForm, studioApp, studioPageUrl,
+} from './live.js';
 import { imageCards, repositoryConfig } from './assets.js';
 import startPageMode from './page.js';
 import { sectionsField, startCompose } from './compose.js';
@@ -375,7 +377,7 @@ function embedForm(sdk, form, fullPath) {
 
 /** The record's model in SC Model Editor (tools/apps/model-editor, served with Studio). */
 // Studio served by `aem up` opens the local SC Model Editor too (?ref=local)
-const modelEditorUrl = (org, site, name) => `${ewOrigin()}/app/aemxsc/sc-studio/tools/apps/model-editor/model-editor${LOCAL ? '?ref=local' : ''}#/${org}/${site}/${encodeURIComponent(name)}`;
+const modelEditorUrl = (org, site, name) => `${ewOrigin()}${studioApp()}/tools/apps/model-editor/model-editor${LOCAL ? '?ref=local' : ''}#/${org}/${site}/${encodeURIComponent(name)}`;
 
 const daFetchFor = (sdk) => sdk.actions?.daFetch
   ?? ((url, opts = {}) => fetch(url, { ...opts, headers: { Authorization: `Bearer ${sdk.token}`, ...opts.headers } }));

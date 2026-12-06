@@ -9,7 +9,9 @@ const end = ['// Models read in the last few seconds', 'export async function st
   .map((s) => src.indexOf(s)).filter((i) => i > 0);
 const fn = src.slice(src.indexOf('function studioRef'), Math.min(...end));
 // eslint-disable-next-line no-new-func
-const { studioRecordUrl, studioPageUrl, ewOrigin } = new Function(`${fn.replaceAll('export ', '')}; return { studioRecordUrl, studioPageUrl, ewOrigin };`)();
+const {
+  studioRecordUrl, studioPageUrl, ewOrigin, studioApp,
+} = new Function(`${fn.replaceAll('export ', '')}; return { studioRecordUrl, studioPageUrl, ewOrigin, studioApp };`)();
 
 test('Open goes to the record in Studio, on the code Studio runs now, in the live form', () => {
   const at = (host) => studioRecordUrl('aemxsc', 'wknd-adventures', '/wknd-next/adventures/x', host);
@@ -49,4 +51,12 @@ test('Record and page links use the EW host they are given', () => {
     'https://author.aem.live/app/aemxsc/sc-studio/studio?form=live#/aemxsc/wknd-adventures/wknd-next/adventures/x',
   );
   assert.ok(studioPageUrl('https://a.example/', '/x', 'localhost', ew).startsWith('https://author.aem.live/app/aemxsc/sc-studio/studio?ref=local&'));
+});
+
+test('a fork links to its own Studio', () => {
+  assert.equal(studioApp('main--sc-studio--someone.aem.live'), '/app/someone/sc-studio');
+  assert.equal(studioApp('main--sc-studio--aemxsc.aem.page'), '/app/aemxsc/sc-studio');
+  assert.equal(studioApp('localhost'), '/app/aemxsc/sc-studio', 'aem up: the AEMXSC app with ?ref=local');
+  assert.ok(studioPageUrl('https://a.example/', '/x', 'feat-y--sc-studio--someone.aem.page', 'https://author.aem.live')
+    .startsWith('https://author.aem.live/app/someone/sc-studio/studio?ref=feat-y&'));
 });
